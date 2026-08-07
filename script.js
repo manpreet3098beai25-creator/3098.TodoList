@@ -1,65 +1,90 @@
-const inputBox = document.getElementById("input");
-const addTask = document.getElementById("button");
+const display = document.getElementById("display");
+const start = document.getElementById("start");
+const stop = document.getElementById("stop");
+const reset = document.getElementById("reset");
+const laps = document.getElementById("laps");
 const list = document.getElementById("list");
 
-let todos = [];
+let hour = 0;
+let minutes = 0;
+let second = 0;
+let millisecond = 0;
+let timer = null;
 
-addTask.addEventListener("click", () => {
-    const task = inputBox.value.trim();
+start.addEventListener("click", () => {
 
-    if (task == "") {
-        alert("Please enter some task!!");
+    if (timer != null) {
         return;
     }
 
-    todos.push(task);
-    renderTodo();
-    inputBox.value = "";
+    timer = setInterval(() => {
+
+        millisecond++;
+
+        if (millisecond == 100) {
+            second++;
+            millisecond = 0;
+        }
+
+        if (second == 60) {
+            minutes++;
+            second = 0;
+        }
+
+        if (minutes == 60) {
+            hour++;
+            minutes = 0;
+        }
+
+        updateTimer();
+
+    }, 10);
 });
 
-function renderTodo() {
+
+stop.addEventListener("click", () => {
+
+    clearInterval(timer);
+    timer = null;
+
+});
+
+
+reset.addEventListener("click", () => {
+
+    clearInterval(timer);
+    timer = null;
+
+    hour = 0;
+    millisecond = 0;
+    second = 0;
+    minutes = 0;
+
     list.innerHTML = "";
 
-    todos.forEach((item, index) => {
-        const li = createTodo(item, index);
-        list.appendChild(li);
-    });
-}
+    updateTimer();
 
-function createTodo(item, index) {
+});
+
+
+laps.addEventListener("click", () => {
+
     const li = document.createElement("li");
-    li.innerText = item + " ";
 
-    // Edit Button
-    const editBtn = document.createElement("button");
-    editBtn.innerText = "Edit";
-    editBtn.addEventListener("click", () => {
-        editList(index);
-    });
+    li.innerText = display.innerText;
 
-    // Delete Button
-    const deleteBtn = document.createElement("button");
-    deleteBtn.innerText = "Delete";
-    deleteBtn.addEventListener("click", () => {
-        deleteList(index);
-    });
+    list.appendChild(li);
 
-    li.appendChild(editBtn);
-    li.appendChild(deleteBtn);
+});
 
-    return li;
-}
 
-function deleteList(index) {
-    todos.splice(index, 1);
-    renderTodo();
-}
+function updateTimer() {
 
-function editList(index) {
-    let task = prompt("Edit Task", todos[index]);
+    let s = second < 10 ? "0" + second : second;
+    let h = hour < 10 ? "0" + hour : hour;
+    let ms = millisecond < 10 ? "0" + millisecond : millisecond;
+    let m = minutes < 10 ? "0" + minutes : minutes;
 
-    if (task) {
-        todos[index] = task;
-        renderTodo();
-    }
+    display.innerText = `${h}:${m}:${s}:${ms}`;
+
 }
